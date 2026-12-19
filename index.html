@@ -1,0 +1,925 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VORTEX — Yaratıcı Dijital Stüdyo</title>
+<style>
+  :root {
+    --bg-primary: #07090e;
+    --bg-secondary: #0f131f;
+    --bg-glass: rgba(15, 19, 31, 0.75);
+    --accent: #00f0ff;
+    --accent-glow: rgba(0, 240, 255, 0.35);
+    --accent-secondary: #3b82f6;
+    --text-main: #f8fafc;
+    --text-muted: #94a3b8;
+    --border-color: rgba(0, 240, 255, 0.15);
+    --transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    background-color: var(--bg-primary);
+    color: var(--text-main);
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+    overflow-x: hidden;
+    line-height: 1.6;
+  }
+
+  /* Arka plan ışıltı efektleri */
+  .bg-glow {
+    position: fixed;
+    top: -20vh;
+    left: -20vw;
+    width: 60vw;
+    height: 60vw;
+    background: radial-gradient(circle, rgba(0, 240, 255, 0.08) 0%, rgba(59, 130, 246, 0.02) 50%, transparent 70%);
+    z-index: -1;
+    pointer-events: none;
+  }
+
+  .bg-glow-2 {
+    position: fixed;
+    bottom: -20vh;
+    right: -20vw;
+    width: 60vw;
+    height: 60vw;
+    background: radial-gradient(circle, rgba(59, 130, 246, 0.08) 0%, rgba(0, 240, 255, 0.01) 50%, transparent 70%);
+    z-index: -1;
+    pointer-events: none;
+  }
+
+  /* Header / Navigasyon */
+  header {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    z-index: 1000;
+    background: rgba(7, 9, 14, 0.85);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border-color);
+  }
+
+  .nav-container {
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 1.25rem 2rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .logo {
+    font-size: 1.5rem;
+    font-weight: 800;
+    letter-spacing: 0.15em;
+    color: var(--text-main);
+    text-decoration: none;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .logo span {
+    color: var(--accent);
+    text-shadow: 0 0 12px var(--accent-glow);
+  }
+
+  .nav-links {
+    display: flex;
+    gap: 2.5rem;
+    list-style: none;
+    align-items: center;
+  }
+
+  .nav-links a {
+    color: var(--text-muted);
+    text-decoration: none;
+    font-weight: 500;
+    font-size: 0.95rem;
+    transition: var(--transition);
+  }
+
+  .nav-links a:hover, .nav-links a.active {
+    color: var(--accent);
+    text-shadow: 0 0 10px var(--accent-glow);
+  }
+
+  .cta-btn-nav {
+    background: transparent;
+    color: var(--accent);
+    border: 1px solid var(--accent);
+    padding: 0.6rem 1.25rem;
+    font-weight: 600;
+    font-size: 0.9rem;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: var(--transition);
+    text-decoration: none;
+    box-shadow: 0 0 10px rgba(0, 240, 255, 0.1);
+  }
+
+  .cta-btn-nav:hover {
+    background: var(--accent);
+    color: var(--bg-primary);
+    box-shadow: 0 0 20px var(--accent-glow);
+  }
+
+  /* Mobil Menü Butonu */
+  .menu-toggle {
+    display: none;
+    background: none;
+    border: none;
+    color: var(--text-main);
+    font-size: 1.5rem;
+    cursor: pointer;
+  }
+
+  /* Hero Bölümü */
+  .hero {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 8rem 2rem 4rem;
+    max-width: 1280px;
+    margin: 0 auto;
+  }
+
+  .hero-content {
+    max-width: 900px;
+    text-align: center;
+  }
+
+  .hero-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    background: rgba(0, 240, 255, 0.05);
+    border: 1px solid var(--border-color);
+    padding: 0.4rem 1rem;
+    border-radius: 50px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--accent);
+    margin-bottom: 1.5rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+  }
+
+  .hero h1 {
+    font-size: clamp(2.5rem, 6vw, 5.5rem);
+    font-weight: 900;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+    margin-bottom: 1.5rem;
+  }
+
+  .hero h1 span {
+    background: linear-gradient(135deg, var(--text-main) 30%, var(--accent) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .hero p {
+    font-size: clamp(1rem, 2vw, 1.25rem);
+    color: var(--text-muted);
+    max-width: 700px;
+    margin: 0 auto 2.5rem;
+  }
+
+  .hero-actions {
+    display: flex;
+    gap: 1rem;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+
+  .btn-primary {
+    background: var(--accent);
+    color: var(--bg-primary);
+    padding: 0.9rem 2rem;
+    font-weight: 700;
+    border-radius: 4px;
+    text-decoration: none;
+    transition: var(--transition);
+    box-shadow: 0 0 25px var(--accent-glow);
+  }
+
+  .btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 0 35px var(--accent);
+  }
+
+  .btn-secondary {
+    background: transparent;
+    color: var(--text-main);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    padding: 0.9rem 2rem;
+    font-weight: 600;
+    border-radius: 4px;
+    text-decoration: none;
+    transition: var(--transition);
+  }
+
+  .btn-secondary:hover {
+    border-color: var(--text-main);
+    background: rgba(255, 255, 255, 0.05);
+  }
+
+  /* Stüdyo Bölümü / Hakkımızda */
+  .section {
+    padding: 7rem 2rem;
+    max-width: 1280px;
+    margin: 0 auto;
+  }
+
+  .section-header {
+    margin-bottom: 4rem;
+  }
+
+  .section-tag {
+    color: var(--accent);
+    text-transform: uppercase;
+    font-size: 0.85rem;
+    font-weight: 700;
+    letter-spacing: 0.2em;
+    margin-bottom: 0.75rem;
+    display: block;
+  }
+
+  .section-title {
+    font-size: clamp(2rem, 4vw, 3rem);
+    font-weight: 800;
+    letter-spacing: -0.01em;
+  }
+
+  /* Projeler Bölümü */
+  .projects-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+    gap: 2.5rem;
+  }
+
+  .project-card {
+    background: var(--bg-secondary);
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    overflow: hidden;
+    transition: var(--transition);
+    position: relative;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .project-card:hover {
+    transform: translateY(-8px);
+    border-color: var(--accent);
+    box-shadow: 0 10px 30px rgba(0, 240, 255, 0.15);
+  }
+
+  .project-img-wrapper {
+    width: 100%;
+    height: 240px;
+    position: relative;
+    overflow: hidden;
+    background: #151a28;
+  }
+
+  .project-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .project-card:hover .project-img {
+    transform: scale(1.05);
+  }
+
+  .project-badge {
+    position: absolute;
+    top: 1rem;
+    right: 1rem;
+    background: rgba(7, 9, 14, 0.8);
+    backdrop-filter: blur(8px);
+    border: 1px solid var(--border-color);
+    padding: 0.3rem 0.8rem;
+    border-radius: 4px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--accent);
+  }
+
+  .project-info {
+    padding: 2rem;
+    display: flex;
+    flex-direction: column;
+    flex-grow: 1;
+    justify-content: space-between;
+  }
+
+  .project-info h3 {
+    font-size: 1.5rem;
+    font-weight: 700;
+    margin-bottom: 0.75rem;
+  }
+
+  .project-info p {
+    color: var(--text-muted);
+    font-size: 0.95rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .project-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-top: 1px solid rgba(255, 255, 255, 0.05);
+    padding-top: 1.25rem;
+  }
+
+  .project-tags {
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+  }
+
+  .tag {
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    background: rgba(255, 255, 255, 0.03);
+    padding: 0.2rem 0.6rem;
+    border-radius: 3px;
+  }
+
+  .project-link {
+    background: none;
+    border: none;
+    color: var(--accent);
+    font-weight: 600;
+    font-size: 0.9rem;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 0.3rem;
+    transition: var(--transition);
+  }
+
+  .project-link:hover {
+    gap: 0.6rem;
+    text-shadow: 0 0 8px var(--accent-glow);
+  }
+
+  /* Hizmetler / Yaklaşım */
+  .services-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 2rem;
+  }
+
+  .service-card {
+    background: var(--bg-secondary);
+    border: 1px solid var(--border-color);
+    padding: 2.5rem 2rem;
+    border-radius: 8px;
+    transition: var(--transition);
+  }
+
+  .service-card:hover {
+    border-color: var(--accent);
+    background: linear-gradient(145deg, var(--bg-secondary) 0%, rgba(0, 240, 255, 0.03) 100%);
+  }
+
+  .service-icon {
+    font-size: 2.5rem;
+    color: var(--accent);
+    margin-bottom: 1.5rem;
+    text-shadow: 0 0 15px var(--accent-glow);
+  }
+
+  .service-card h3 {
+    font-size: 1.25rem;
+    font-weight: 700;
+    margin-bottom: 1rem;
+  }
+
+  .service-card p {
+    color: var(--text-muted);
+    font-size: 0.95rem;
+  }
+
+  /* İletişim Bölümü */
+  .contact-wrapper {
+    background: var(--bg-secondary);
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    padding: 4rem;
+    display: grid;
+    grid-template-columns: 1fr 1.2fr;
+    gap: 4rem;
+  }
+
+  @media(max-width: 900px) {
+    .contact-wrapper {
+      grid-template-columns: 1fr;
+      padding: 2rem;
+    }
+  }
+
+  .contact-info h3 {
+    font-size: 2rem;
+    font-weight: 800;
+    margin-bottom: 1rem;
+  }
+
+  .contact-info p {
+    color: var(--text-muted);
+    margin-bottom: 2rem;
+  }
+
+  .contact-details {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+  }
+
+  .contact-item {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    color: var(--text-main);
+    font-weight: 500;
+  }
+
+  .contact-item span {
+    color: var(--accent);
+  }
+
+  .form-group {
+    margin-bottom: 1.5rem;
+  }
+
+  .form-control {
+    width: 100%;
+    background: var(--bg-primary);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    padding: 1rem;
+    border-radius: 4px;
+    color: var(--text-main);
+    font-family: inherit;
+    font-size: 0.95rem;
+    transition: var(--transition);
+  }
+
+  .form-control:focus {
+    outline: none;
+    border-color: var(--accent);
+    box-shadow: 0 0 10px var(--accent-glow);
+  }
+
+  textarea.form-control {
+    resize: vertical;
+    min-height: 120px;
+  }
+
+  .success-msg {
+    display: none;
+    background: rgba(0, 240, 255, 0.1);
+    border: 1px solid var(--accent);
+    color: var(--accent);
+    padding: 1rem;
+    border-radius: 4px;
+    margin-bottom: 1.5rem;
+    font-weight: 600;
+    text-align: center;
+  }
+
+  /* Footer */
+  footer {
+    border-top: 1px solid var(--border-color);
+    padding: 3rem 2rem;
+    background: var(--bg-primary);
+    text-align: center;
+  }
+
+  .footer-content {
+    max-width: 1280px;
+    margin: 0 auto;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 1.5rem;
+  }
+
+  .footer-links {
+    display: flex;
+    gap: 2rem;
+    list-style: none;
+  }
+
+  .footer-links a {
+    color: var(--text-muted);
+    text-decoration: none;
+    font-size: 0.9rem;
+    transition: var(--transition);
+  }
+
+  .footer-links a:hover {
+    color: var(--accent);
+  }
+
+  .copyright {
+    color: var(--text-muted);
+    font-size: 0.85rem;
+  }
+
+  /* Modal / Detay Penceresi */
+  .modal-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(7, 9, 14, 0.85);
+    backdrop-filter: blur(10px);
+    z-index: 2000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    pointer-events: none;
+    transition: var(--transition);
+    padding: 2rem;
+  }
+
+  .modal-overlay.active {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .modal-content {
+    background: var(--bg-secondary);
+    border: 1px solid var(--accent);
+    border-radius: 12px;
+    max-width: 700px;
+    width: 100%;
+    padding: 3rem;
+    position: relative;
+    box-shadow: 0 0 50px rgba(0, 240, 255, 0.2);
+    transform: scale(0.95);
+    transition: var(--transition);
+  }
+
+  .modal-overlay.active .modal-content {
+    transform: scale(1);
+  }
+
+  .modal-close {
+    position: absolute;
+    top: 1.5rem;
+    right: 1.5rem;
+    background: none;
+    border: none;
+    color: var(--text-muted);
+    font-size: 1.5rem;
+    cursor: pointer;
+    transition: var(--transition);
+  }
+
+  .modal-close:hover {
+    color: var(--accent);
+  }
+
+  .modal-title {
+    font-size: 2rem;
+    font-weight: 800;
+    margin-bottom: 1rem;
+    color: var(--text-main);
+  }
+
+  .modal-desc {
+    color: var(--text-muted);
+    margin-bottom: 2rem;
+    line-height: 1.7;
+  }
+
+  /* Responsive Tasarım */
+  @media(max-width: 768px) {
+    .nav-links {
+      display: none;
+      position: absolute;
+      top: 100%;
+      left: 0;
+      width: 100%;
+      background: var(--bg-secondary);
+      flex-direction: column;
+      padding: 2rem;
+      border-bottom: 1px solid var(--border-color);
+      gap: 1.5rem;
+      text-align: center;
+    }
+    .nav-links.active {
+      display: flex;
+    }
+    .menu-toggle {
+      display: block;
+    }
+    .cta-btn-nav {
+      display: none;
+    }
+    .footer-content {
+      flex-direction: column;
+      text-align: center;
+    }
+  }
+</style>
+</head>
+<body>
+
+  <div class="bg-glow"></div>
+  <div class="bg-glow-2"></div>
+
+  <!-- Header -->
+  <header>
+    <div class="nav-container">
+      <a href="#" class="logo">VORTEX<span>.</span></a>
+      <ul class="nav-links" id="navLinks">
+        <li><a href="#hizmetler">Hizmetler</a></li>
+        <li><a href="#projeler">Projeler</a></li>
+        <li><a href="#studio">Stüdyo</a></li>
+        <li><a href="#iletisim">İletişim</a></li>
+      </ul>
+      <a href="#iletisim" class="cta-btn-nav">Projeye Başla</a>
+      <button class="menu-toggle" id="menuToggle" aria-label="Menüyü aç">☰</button>
+    </div>
+  </header>
+
+  <!-- Hero Bölümü -->
+  <section class="hero">
+    <div class="hero-content">
+      <div class="hero-badge">Yaratıcı Dijital Deneyimler</div>
+      <h1>Sınırları Zorlayan <span>Dijital Vizyonlar</span></h1>
+      <p>Vortex, geleceğin markaları için yüksek etkileşimli web deneyimleri, sürükleyici arayüzler ve sınır tanımaz dijital kimlikler tasarlar.</p>
+      <div class="hero-actions">
+        <a href="#projeler" class="btn-primary">Projeleri Keşfet</a>
+        <a href="#iletisim" class="btn-secondary">Bizimle Tanışın</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Hizmetler Bölümü -->
+  <section class="section" id="hizmetler">
+    <div class="section-header">
+      <span class="section-tag">Uzmanlık Alanlarımız</span>
+      <h2 class="section-title">Geleceği Şekillendiren Çözümler</h2>
+    </div>
+    <div class="services-grid">
+      <div class="service-card">
+        <div class="service-icon">⚡</div>
+        <h3>Dijital Deneyim & UI/UX</h3>
+        <p>Kullanıcı alışkanlıklarını dönüştüren, estetik ve işlevselliği kusursuz birleştiren arayüz tasarımları.</p>
+      </div>
+      <div class="service-card">
+        <div class="service-icon">🌐</div>
+        <h3>Yaratıcı Mühendislik</h3>
+        <p>En son web teknolojileriyle desteklenen, yüksek performanslı ve akıcı web uygulamaları.</p>
+      </div>
+      <div class="service-card">
+        <div class="service-icon">🔮</div>
+        <h3>Marka Kimliği & Strateji</h3>
+        <p>Piyasada yankı uyandıran, özgün hikayeler ve güçlü görsel dillerin inşa edilmesi.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Projeler Bölümü -->
+  <section class="section" id="projeler">
+    <div class="section-header">
+      <span class="section-tag">Seçili İşler</span>
+      <h2 class="section-title">Yaratıcı Vitrinimiz</h2>
+    </div>
+    <div class="projects-grid">
+      <!-- Proje 1 -->
+      <div class="project-card">
+        <div class="project-img-wrapper">
+          <svg class="project-img" viewBox="0 0 600 400" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect width="600" height="400" fill="#0c101a"/>
+            <circle cx="300" cy="200" r="120" stroke="#00f0ff" stroke-width="2" opacity="0.3"/>
+            <circle cx="300" cy="200" r="80" stroke="#3b82f6" stroke-width="4"/>
+            <path d="M180 200H420" stroke="#00f0ff" stroke-width="2"/>
+            <path d="M300 80V320" stroke="#00f0ff" stroke-width="2"/>
+          </svg>
+          <div class="project-badge">Metaverse</div>
+        </div>
+        <div class="project-info">
+          <div>
+            <h3>Aetherium Sanal Evren</h3>
+            <p>Yeni nesil Web3 ekosistemi için tasarlanmış sürükleyici 3D arayüz ve etkileşimli marka deneyimi.</p>
+          </div>
+          <div class="project-footer">
+            <div class="project-tags">
+              <span class="tag">WebGL</span>
+              <span class="tag">UI/UX</span>
+            </div>
+            <button class="project-link" onclick="openModal('Aetherium Sanal Evren', 'Web3 ekosistemi için sıfırdan inşa edilen bu projede, kullanıcıların sanal dünyada akıcı bir şekilde gezinmesini sağlayan 3D görselleştirme araçları ve özel tipografik hierarşi geliştirildi.')">İncele <span>→</span></button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Proje 2 -->
+      <div class="project-card">
+        <div class="project-img-wrapper">
+          <svg class="project-img" viewBox="0 0 600 400" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect width="600" height="400" fill="#0c101a"/>
+            <polygon points="300,100 450,300 150,300" stroke="#3b82f6" stroke-width="4" fill="rgba(59,130,246,0.1)"/>
+            <circle cx="300" cy="220" r="30" fill="#00f0ff" opacity="0.8"/>
+          </svg>
+          <div class="project-badge">Lüks E-Ticaret</div>
+        </div>
+        <div class="project-info">
+          <div>
+            <h3>Kinetics Moda Evi</h3>
+            <p>Küresel lüks giyim markası için hız odaklı, minimalist ve tamamen özel üretim e-ticaret platformu.</p>
+          </div>
+          <div class="project-footer">
+            <div class="project-tags">
+              <span class="tag">E-Ticaret</span>
+              <span class="tag">Frontend</span>
+            </div>
+            <button class="project-link" onclick="openModal('Kinetics Moda Evi', 'Minimalist tasarım ilkeleriyle kurgulanan platform, alışveriş sürecini bir sanat galerisi gezisine dönüştürdü. Özel mikro animasyonlar ve ultra hızlı sayfa yükleme süreleri sağlandı.')">İncele <span>→</span></button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Proje 3 -->
+      <div class="project-card">
+        <div class="project-img-wrapper">
+          <svg class="project-img" viewBox="0 0 600 400" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect width="600" height="400" fill="#0c101a"/>
+            <path d="M150 250C200 150 400 150 450 250" stroke="#00f0ff" stroke-width="4"/>
+            <circle cx="200" cy="180" r="15" fill="#00f0ff"/>
+            <circle cx="400" cy="180" r="15" fill="#3b82f6"/>
+          </svg>
+          <div class="project-badge">Yapay Zeka</div>
+        </div>
+        <div class="project-info">
+          <div>
+            <h3>Nexus AI Lab</h3>
+            <p>Yapay zeka odaklı araştırma laboratuvarı için karmaşık verileri görselleştiren interaktif kontrol paneli.</p>
+          </div>
+          <div class="project-footer">
+            <div class="project-tags">
+              <span class="tag">Data Viz</span>
+              <span class="tag">React</span>
+            </div>
+            <button class="project-link" onclick="openModal('Nexus AI Lab', 'Yapay zeka modellerinin çıktıklarını gerçek zamanlı analiz eden bu panel, karmaşık veri akışlarını sezgisel grafikler ve karanlık tema odaklı kusursuz bir arayüzle sunuyor.')">İncele <span>→</span></button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Stüdyo Yaklaşımı -->
+  <section class="section" id="studio">
+    <div class="section-header">
+      <span class="section-tag">Kültürümüz</span>
+      <h2 class="section-title">Nasıl Çalışıyoruz?</h2>
+    </div>
+    <div style="background: var(--bg-secondary); border: 1px solid var(--border-color); padding: 3rem; border-radius: 12px; display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 2rem;">
+      <div>
+        <h3 style="color: var(--accent); font-size: 1.5rem; margin-bottom: 1rem;">01. Keşif</h3>
+        <p style="color: var(--text-muted);">Markanızın DNA'sını, hedeflerini ve hedef kitlenizi derinlemesine analiz ederek yola çıkıyoruz.</p>
+      </div>
+      <div>
+        <h3 style="color: var(--accent); font-size: 1.5rem; margin-bottom: 1rem;">02. Tasarım</h3>
+        <p style="color: var(--text-muted);">Estetik ve işlevselliği harmanlayarak sınırları zorlayan özgün prototipler ve konseptler üretiyoruz.</p>
+      </div>
+      <div>
+        <h3 style="color: var(--accent); font-size: 1.5rem; margin-bottom: 1rem;">03. İcra</h3>
+        <p style="color: var(--text-muted);">En güncel teknolojilerle kusursuz kodlama yaparak projeyi hayata geçiriyor ve yayına alıyoruz.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- İletişim Bölümü -->
+  <section class="section" id="iletisim">
+    <div class="contact-wrapper">
+      <div class="contact-info">
+        <h3>Yeni Projenizi Konuşalım</h3>
+        <p>Dijital dünyada iz bırakmak veya mevcut markanızı dönüştürmek mi istiyorsunuz? Ekibimizle iletişime geçin.</p>
+        <div class="contact-details">
+          <div class="contact-item">
+            <span>E-posta:</span> merhaba@vortexstudio.tr
+          </div>
+          <div class="contact-item">
+            <span>Konum:</span> Maslak, İstanbul / Remote
+          </div>
+          <div class="contact-item">
+            <span>Durum:</span> Q3 Projeleri İçin Müsait
+          </div>
+        </div>
+      </div>
+      <div>
+        <div class="success-msg" id="successMsg">Mesajınız başarıyla iletildi! En kısa sürede dönüş yapacağız.</div>
+        <form id="contactForm" onsubmit="handleFormSubmit(event)">
+          <div class="form-group">
+            <input type="text" class="form-control" placeholder="Adınız Soyadınız" required>
+          </div>
+          <div class="form-group">
+            <input type="email" class="form-control" placeholder="E-posta Adresiniz" required>
+          </div>
+          <div class="form-group">
+            <textarea class="form-control" placeholder="Projenizden kısaca bahsedin..." required></textarea>
+          </div>
+          <button type="submit" class="btn-primary" style="width: 100%; border: none; cursor: pointer;">Gönder</button>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer>
+    <div class="footer-content">
+      <a href="#" class="logo">VORTEX<span>.</span></a>
+      <ul class="footer-links">
+        <li><a href="#hizmetler">Hizmetler</a></li>
+        <li><a href="#projeler">Projeler</a></li>
+        <li><a href="#studio">Stüdyo</a></li>
+        <li><a href="#iletisim">İletişim</a></li>
+      </ul>
+      <p class="copyright">&copy; 2025 VORTEX Stüdyo. Tüm hakları saklıdır.</p>
+    </div>
+  </footer>
+
+  <!-- Detay Modalı -->
+  <div class="modal-overlay" id="projectModal" onclick="closeModalOutside(event)">
+    <div class="modal-content">
+      <button class="modal-close" onclick="closeModal()">×</button>
+      <h3 class="modal-title" id="modalTitle">Proje Başlığı</h3>
+      <p class="modal-desc" id="modalDesc">Proje açıklaması buraya gelecek.</p>
+      <button class="btn-primary" onclick="closeModal()">Kapat</button>
+    </div>
+  </div>
+
+  <script>
+    // Mobil menü açma/kapama
+    const menuToggle = document.getElementById('menuToggle');
+    const navLinks = document.getElementById('navLinks');
+
+    menuToggle.addEventListener('click', () => {
+      navLinks.classList.toggle('active');
+    });
+
+    // Bağlantılara tıklandığında mobil menüyü kapatma
+    document.querySelectorAll('.nav-links a').forEach(link => {
+      link.addEventListener('click', () => {
+        navLinks.classList.remove('active');
+      });
+    });
+
+    // Proje Detay Modal Fonksiyonları
+    function openModal(title, desc) {
+      document.getElementById('modalTitle').innerText = title;
+      document.getElementById('modalDesc').innerText = desc;
+      document.getElementById('projectModal').classList.add('active');
+    }
+
+    function closeModal() {
+      document.getElementById('projectModal').classList.remove('active');
+    }
+
+    function closeModalOutside(event) {
+      if (event.target.id === 'projectModal') {
+        closeModal();
+      }
+    }
+
+    // İletişim Formu Simülasyonu
+    function handleFormSubmit(event) {
+      event.preventDefault();
+      const successMsg = document.getElementById('successMsg');
+      const form = document.getElementById('contactForm');
+      
+      successMsg.style.display = 'block';
+      form.reset();
+
+      setTimeout(() => {
+        successMsg.style.display = 'none';
+      }, 5000);
+    }
+  </script>
+</body>
+</html>
